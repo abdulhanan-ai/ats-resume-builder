@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATS Resume Builder + Job Match Checker — Free Resume Tool</title>
+<meta name="description" content="Build an ATS-friendly resume with live preview, download a clean PDF, and check your job match score with missing keywords. Free, no sign-up needed.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://abdulhanan-ai.github.io/ats-resume-builder/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d4ed8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 2v6h6'/%3E%3Cpath d='M9 13h6'/%3E%3Cpath d='M9 17h4'/%3E%3C/svg%3E">
+<meta property="og:title" content="ATS Resume Builder + Job Match Checker">
+<meta property="og:description" content="Build an ATS-friendly resume with live preview, download a clean PDF, and check your job match score with missing keywords. Free, no sign-up needed.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abdulhanan-ai.github.io/ats-resume-builder/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="ATS Resume Builder + Job Match Checker">
+<meta name="twitter:description" content="Build an ATS-friendly resume with live preview, download a clean PDF, and check your job match score with missing keywords. Free, no sign-up needed.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "ATS Resume Builder + Job Match Checker",
+  "url": "https://abdulhanan-ai.github.io/ats-resume-builder/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "description": "Build an ATS-friendly resume with live preview, download a clean PDF, and check your job match score with missing keywords.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@type": "Person", "name": "Abdul Hanan" }
+}
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#" aria-label="ATS Resume Builder home">
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h4"/></svg>
+      <span>ATS Resume Builder</span>
+    </a>
+    <nav class="header-nav" aria-label="Page sections">
+      <a href="#builder">Builder</a>
+      <a href="#job-match">Job Match</a>
+      <a href="#how">How it works</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>Build a resume that passes the software first</h1>
+    <p class="hero-sub">Most large companies scan resumes with ATS software before a human ever sees them. This free tool helps you build a clean, ATS-friendly resume, download it as a PDF, and check how well it matches the job you want.</p>
+    <div class="hero-actions">
+      <button type="button" class="btn btn-primary" id="btnSampleTop">Try with sample data</button>
+      <a class="btn btn-ghost" href="#job-match">Check a job match</a>
+    </div>
+    <ul class="hero-points">
+      <li>No sign-up</li>
+      <li>Your data stays in your browser</li>
+      <li>Free PDF download</li>
+    </ul>
+  </div>
+</section>
+
+<main class="wrap layout" id="builder">
+
+  <!-- ============ EDITOR ============ -->
+  <div class="editor" aria-label="Resume editor">
+
+    <section class="panel" aria-labelledby="h-personal">
+      <h2 id="h-personal">Personal details</h2>
+      <div class="grid-2">
+        <label class="field"><span>Full name</span><input type="text" data-field="name" placeholder="e.g. Ahmed Raza" autocomplete="name"></label>
+        <label class="field"><span>Job title / role</span><input type="text" data-field="title" placeholder="e.g. Junior Web Developer"></label>
+        <label class="field"><span>Email</span><input type="email" data-field="email" placeholder="you@example.com" autocomplete="email"></label>
+        <label class="field"><span>Phone</span><input type="tel" data-field="phone" placeholder="+92 300 1234567" autocomplete="tel"></label>
+        <label class="field"><span>City</span><input type="text" data-field="city" placeholder="e.g. Okara, Pakistan"></label>
+        <label class="field"><span>LinkedIn</span><input type="text" data-field="linkedin" placeholder="linkedin.com/in/yourname"></label>
+        <label class="field"><span>GitHub</span><input type="text" data-field="github" placeholder="github.com/yourname"></label>
+        <label class="field"><span>Portfolio / website</span><input type="text" data-field="portfolio" placeholder="yourwebsite.com"></label>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-summary">
+      <h2 id="h-summary">Professional summary</h2>
+      <label class="field"><span class="sr-only">Professional summary</span>
+        <textarea data-field="summary" rows="4" placeholder="2–4 lines about who you are, your strongest skills, and what you are looking for. Example: Computer Science student skilled in HTML, CSS and JavaScript. Built and deployed live web projects. Looking for a web development internship."></textarea>
+      </label>
+      <p class="tip">Tip: keep it short and specific. Mention your field, top skills, and the role you want.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="h-skills">
+      <h2 id="h-skills">Skills</h2>
+      <label class="field"><span class="sr-only">Skills, separated by commas</span>
+        <textarea data-field="skills" rows="3" placeholder="HTML, CSS, JavaScript, Git, GitHub, SEO, Problem Solving, Teamwork"></textarea>
+      </label>
+      <p class="tip">Separate skills with commas. Use the exact words from the job description where they honestly apply to you.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="h-education">
+      <div class="panel-head">
+        <h2 id="h-education">Education</h2>
+        <button type="button" class="btn btn-small" data-add="education">+ Add education</button>
+      </div>
+      <div id="educationList"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-experience">
+      <div class="panel-head">
+        <h2 id="h-experience">Experience</h2>
+        <button type="button" class="btn btn-small" data-add="experience">+ Add experience</button>
+      </div>
+      <p class="tip">Jobs, internships, freelance work, or volunteer roles. Start each bullet with an action verb (Built, Improved, Helped, Managed) and add numbers where you can.</p>
+      <div id="experienceList"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-projects">
+      <div class="panel-head">
+        <h2 id="h-projects">Projects</h2>
+        <button type="button" class="btn btn-small" data-add="projects">+ Add project</button>
+      </div>
+      <p class="tip">Students: projects are your experience. Say what you built, which tools you used, and add a live link if you have one.</p>
+      <div id="projectsList"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-extra">
+      <h2 id="h-extra">Languages &amp; certifications</h2>
+      <div class="grid-2">
+        <label class="field"><span>Languages</span><input type="text" data-field="languages" placeholder="Urdu (Native), English (Professional)"></label>
+        <label class="field"><span>Certifications</span><input type="text" data-field="certifications" placeholder="Google Digital Marketing, freeCodeCamp JavaScript"></label>
+      </div>
+    </section>
+
+    <section class="panel" id="job-match" aria-labelledby="h-jobmatch">
+      <h2 id="h-jobmatch">Job Match Checker</h2>
+      <p class="panel-intro">Paste the job description you want to apply for. The tool finds its important keywords and checks how many of them appear in your resume.</p>
+      <label class="field"><span class="sr-only">Job description</span>
+        <textarea id="jobDescription" rows="8" placeholder="Paste the full job description here…"></textarea>
+      </label>
+      <button type="button" class="btn btn-primary" id="btnMatch">Check match</button>
+      <div id="matchResults" aria-live="polite"></div>
+      <p class="tip">This is guidance to improve your resume, not a guarantee of shortlisting. Only add keywords for skills you genuinely have.</p>
+    </section>
+
+  </div>
+
+  <!-- ============ PREVIEW ============ -->
+  <div class="preview-col">
+    <div class="preview-toolbar panel">
+      <div class="toolbar-group" role="group" aria-label="Resume template">
+        <span class="toolbar-label">Template</span>
+        <button type="button" class="chip template-chip" data-template="classic">Classic</button>
+        <button type="button" class="chip template-chip" data-template="modern">Modern</button>
+        <button type="button" class="chip template-chip" data-template="minimal">Minimal</button>
+      </div>
+      <div class="toolbar-group" role="group" aria-label="Accent color">
+        <span class="toolbar-label">Color</span>
+        <button type="button" class="swatch" data-accent="#1d4ed8" style="--sw:#1d4ed8" aria-label="Blue accent"></button>
+        <button type="button" class="swatch" data-accent="#0f766e" style="--sw:#0f766e" aria-label="Teal accent"></button>
+        <button type="button" class="swatch" data-accent="#7c3aed" style="--sw:#7c3aed" aria-label="Purple accent"></button>
+        <button type="button" class="swatch" data-accent="#b91c1c" style="--sw:#b91c1c" aria-label="Red accent"></button>
+        <button type="button" class="swatch" data-accent="#111827" style="--sw:#111827" aria-label="Black accent"></button>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="btn btn-primary" id="btnPrint">Download PDF</button>
+        <button type="button" class="btn" id="btnSample">Sample data</button>
+        <button type="button" class="btn" id="btnExport">Export JSON</button>
+        <label class="btn file-btn">Import JSON<input type="file" id="importFile" accept="application/json,.json" hidden></label>
+        <button type="button" class="btn btn-danger-ghost" id="btnClear">Clear all</button>
+      </div>
+      <p class="tip">Download PDF opens the print dialog — choose “Save as PDF”. Only the resume prints, on A4. Your work autosaves in this browser.</p>
+    </div>
+
+    <section class="panel checklist-panel" aria-labelledby="h-checklist">
+      <h2 id="h-checklist">ATS checklist</h2>
+      <div id="checklist" aria-live="polite"></div>
+    </section>
+
+    <div class="resume-sheet" id="resumeSheet">
+      <article id="resumePreview" class="resume template-classic" aria-label="Resume preview"></article>
+    </div>
+  </div>
+</main>
+
+<section class="wrap info" id="how">
+  <h2>How it works</h2>
+  <div class="info-grid">
+    <div class="info-card">
+      <h3>1. Fill in your details</h3>
+      <p>Type on the left and watch your resume build itself on the right. Add education, experience and projects as you need them.</p>
+    </div>
+    <div class="info-card">
+      <h3>2. Check against the job</h3>
+      <p>Paste a job description into the Job Match Checker to see your match percentage and which important keywords are missing.</p>
+    </div>
+    <div class="info-card">
+      <h3>3. Download and apply</h3>
+      <p>Download a clean A4 PDF with selectable text that ATS software can read, then apply with confidence.</p>
+    </div>
+  </div>
+
+  <h2>What is ATS?</h2>
+  <p>ATS stands for Applicant Tracking System — the software many companies use to scan and shortlist resumes before a person reads them. It looks for the skills and keywords from the job description, and it needs a simple, readable format. Fancy tables, photos and graphics can confuse it. That is why every template here is single-column with standard headings: it looks professional to a human and stays readable for the software.</p>
+
+  <h2>Features of this resume builder</h2>
+  <p>This tool gives you a live A4 preview while you type, three ATS-safe templates with accent colors, and a completeness checklist that warns you about missing contact details, weak summaries, or bullet points without numbers. Your work autosaves in your browser, and you can export or import your resume data as JSON to keep a backup. The Job Match Checker reads a job description, extracts its important skills and keywords, and shows your match percentage with the exact keywords you are missing, so you can improve your resume before you apply instead of guessing.</p>
+
+  <h2>Frequently asked questions</h2>
+  <h3>Is this resume builder really free?</h3>
+  <p>Yes. There is no sign-up, no payment, and no watermark. You can build your resume, check it against a job description, and download the PDF without creating an account.</p>
+  <h3>Where is my resume data stored?</h3>
+  <p>Your data stays in your own browser through local storage. Nothing is uploaded to a server, which makes the tool private and fast. Use Export JSON if you want a backup file you can import later.</p>
+  <h3>How do I download my resume as a PDF?</h3>
+  <p>Click Download PDF and choose Save as PDF in the print dialog. Only the resume itself prints, on A4 paper with clean margins and selectable text that ATS software can read.</p>
+  <h3>What does the job match percentage mean?</h3>
+  <p>It shows how many of the important keywords from the job description already appear in your resume. It is guidance to help you improve, not a guarantee of shortlisting, and you should only add keywords for skills you genuinely have.</p>
+  <h3>Can students use this tool?</h3>
+  <p>Yes, it is built with students in mind. If you have little work experience, the Projects section lets you show what you have built, which is often the strongest part of a student resume.</p>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>ATS Resume Builder + Job Match Checker — a free student portfolio project by <strong>Abdul Hanan</strong>, Computer Science student.</p>
+    <p class="footer-note">Your resume data never leaves your browser. This tool gives guidance to improve your resume; it cannot guarantee shortlisting or a job.</p>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
