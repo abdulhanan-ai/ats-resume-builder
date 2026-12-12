@@ -150,6 +150,8 @@ button{font:inherit;cursor:pointer}
 .site-footer{margin-top:40px;border-top:1px solid var(--line);background:#fff;padding:26px 0}
 .footer-inner p{margin:0 0 6px}
 .footer-note{color:var(--muted);font-size:.92rem}
+.footer-links a{color:var(--accent);font-weight:600;text-decoration:none}
+.footer-links a:hover{text-decoration:underline}
 
 /* Responsive */
 @media (max-width:1020px){
