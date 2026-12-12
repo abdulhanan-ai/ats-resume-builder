@@ -167,14 +167,16 @@ button{font:inherit;cursor:pointer}
   .r-entry-head{flex-direction:column;gap:0}
 }
 
-/* Print: only the resume, A4 */
-@page{size:A4;margin:12mm}
+/* Print: only the resume, A4. Page margin is 0 so the browser has no
+   room for its own header/footer (date, time, URL, page number);
+   the resume itself carries the page padding instead. */
+@page{size:A4;margin:0}
 @media print{
   body{background:#fff}
   .site-header,.hero,.editor,.preview-toolbar,.checklist-panel,.info,.site-footer{display:none !important}
   .layout{display:block;padding:0;max-width:none}
   .preview-col{position:static;display:block}
   .resume-sheet{background:#fff;border:none;padding:0;overflow:visible}
-  .resume{box-shadow:none;max-width:none;min-height:auto;padding:0;font-size:13.5px}
+  .resume{box-shadow:none;max-width:none;min-height:auto;padding:12mm;font-size:13.5px}
   .resume a{color:#1a1a1a;text-decoration:none}
 }
