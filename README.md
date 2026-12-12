@@ -11,10 +11,11 @@ ATS stands for **Applicant Tracking System** — the software many companies use
 ## Features
 
 - **Resume form** — personal details, professional summary, skills, education, experience, projects, languages and certifications, with add/remove entries where needed
-- **Live A4 preview** — your resume builds itself as you type
+- **Live A4 preview** — your resume builds itself as you type, on a sheet shaped like one A4 page
 - **3 ATS-safe templates** — Classic, Modern and Minimal, each single-column with standard headings (Summary, Skills, Education, Experience, Projects) and selectable text
 - **Accent colors** — five professional color choices that keep the layout ATS-readable
-- **Download PDF** — print stylesheet outputs only the resume on A4 with clean margins; choose "Save as PDF" in the print dialog
+- **Direct PDF download** — clicking Download PDF saves a real PDF file straight away, with no print dialog and no date, time, page title or web address anywhere on it. The text is selectable, so ATS software can read it, and the file is named after you (for example `Ayesha-Khan-Resume.pdf`)
+- **Always exactly one page** — however much you write, the layout auto-fits by scaling font sizes and spacing down, in both the preview and the PDF, so the resume never spills onto a second page. If it gets very dense, the tool gently suggests trimming
 - **ATS completeness checklist** — contact details, summary length, skills count, education, experience/projects, action verbs, numbers and results, resume length — each with a practical tip
 - **Job Match Checker** — paste a job description and get a match percentage with a visual meter, matched keyword chips, missing keyword chips, and concrete suggestions
 - **Sample data** — one click loads a clearly fictional example so you can see a finished resume
@@ -32,8 +33,8 @@ ATS stands for **Applicant Tracking System** — the software many companies use
 ## Tech Stack
 
 - **HTML5** — semantic markup
-- **CSS3** — responsive layout, template themes, dedicated print stylesheet for A4 PDF output
-- **Vanilla JavaScript** — no frameworks, no build step, no external dependencies or CDNs
+- **CSS3** — responsive layout, template themes, one-page A4 preview with auto-fit scaling
+- **Vanilla JavaScript** — no frameworks, no build step, no external dependencies or CDNs; the PDF is generated in the browser with a small built-in PDF writer using the standard Helvetica fonts
 
 ## Run Locally
 
@@ -49,7 +50,7 @@ python3 -m http.server 8000
 
 - The job match percentage is keyword guidance to help you improve your resume. It is **not** a guarantee of shortlisting or a job, and it cannot know any specific company's ATS rules.
 - Only add keywords for skills you genuinely have. Keyword stuffing or false skills will hurt you in interviews.
-- PDF download uses your browser's print dialog ("Save as PDF"). Exact rendering can vary slightly between browsers.
+- The PDF uses the standard Helvetica font family, so it looks clean and professional but will not match every preview font exactly. Very long resumes stay on one page by using smaller text, which can become hard to read — trimming is better than shrinking.
 - Your data is stored only in your browser's local storage. Clearing browser data removes it, so use Export JSON for backups.
 
 ## Roadmap

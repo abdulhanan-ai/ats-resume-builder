@@ -254,6 +254,380 @@ function sampleData() {
   };
 }
 
+
+/* ---------------- One-page PDF generator (no print dialog) ----------------
+   Builds a real PDF with selectable text using the built-in Helvetica
+   family. No date, time, page title or URL is written anywhere. */
+
+var PDF_PAGE_WIDTH = 595.28;   /* A4 in points */
+var PDF_PAGE_HEIGHT = 841.89;
+var PDF_MARGIN = 40;
+
+function hexToRgb(hex) {
+  var clean = String(hex || '#1d4ed8').replace('#', '');
+  if (clean.length === 3) {
+    clean = clean.split('').map(function (c) { return c + c; }).join('');
+  }
+  var num = parseInt(clean, 16);
+  if (isNaN(num)) num = 0x1d4ed8;
+  return [((num >> 16) & 255) / 255, ((num >> 8) & 255) / 255, (num & 255) / 255];
+}
+
+function tintRgb(rgb, amount) {
+  return rgb.map(function (v) { return v + (1 - v) * amount; });
+}
+
+/* Approximate Helvetica character widths (fractions of font size),
+   with a small safety factor so wrapped lines never overflow. */
+function pdfCharWidth(ch, bold) {
+  var w;
+  if (ch === ' ') w = 0.278;
+  else if ('ilj.,:;\'|!'.indexOf(ch) !== -1) w = 0.30;
+  else if ('ftr()[]{}-'.indexOf(ch) !== -1) w = 0.36;
+  else if (ch === '•') w = 0.35;
+  else if ('mwMW'.indexOf(ch) !== -1) w = 0.92;
+  else if (ch >= 'A' && ch <= 'Z') w = 0.68;
+  else if (ch >= '0' && ch <= '9') w = 0.556;
+  else w = 0.52;
+  return w * (bold ? 1.04 : 1) * 1.03;
+}
+
+function pdfTextWidth(text, size, bold) {
+  var total = 0;
+  var str = String(text || '');
+  for (var i = 0; i < str.length; i++) total += pdfCharWidth(str[i], bold);
+  return total * size;
+}
+
+function wrapPdfText(text, maxWidth, size, bold) {
+  var words = String(text || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+  if (!words.length) return [];
+  var lines = [];
+  var line = '';
+  words.forEach(function (word) {
+    var candidate = line ? line + ' ' + word : word;
+    if (pdfTextWidth(candidate, size, bold) <= maxWidth || !line) {
+      /* A single very long word is hard-split so it can never overflow. */
+      while (pdfTextWidth(word, size, bold) > maxWidth && word.length > 1) {
+        var cut = word.length - 1;
+        while (cut > 1 && pdfTextWidth(word.slice(0, cut), size, bold) > maxWidth) cut--;
+        if (line) { lines.push(line); line = ''; }
+        lines.push(word.slice(0, cut));
+        word = word.slice(cut);
+      }
+      line = line ? line + ' ' + word : word;
+    } else {
+      lines.push(line);
+      line = word;
+    }
+  });
+  if (line) lines.push(line);
+  return lines;
+}
+
+/* Lay the resume out as draw operations at a given scale.
+   Coordinates are points from the top-left of the A4 page. */
+function layoutResume(data, scale, options) {
+  options = options || {};
+  var template = options.template || 'classic';
+  var accent = hexToRgb(options.accent || '#1d4ed8');
+  var dark = [0.10, 0.10, 0.10];
+  var gray = [0.30, 0.30, 0.30];
+  var s = scale;
+  var margin = PDF_MARGIN;
+  var width = PDF_PAGE_WIDTH - margin * 2;
+  var ops = [];
+  var y = margin;
+  var lineFactor = 1.28 + 0.17 * Math.min(1, s);
+  var centered = template === 'minimal';
+
+  function addText(text, opts) {
+    opts = opts || {};
+    var size = (opts.size || 10.2) * s;
+    var bold = Boolean(opts.bold);
+    var maxWidth = opts.maxWidth || width;
+    var lines = wrapPdfText(text, maxWidth, size, bold);
+    lines.forEach(function (line) {
+      var x = opts.x != null ? opts.x : margin;
+      if (opts.align === 'center') {
+        x = margin + (width - pdfTextWidth(line, size, bold)) / 2;
+      } else if (opts.align === 'right') {
+        x = margin + width - pdfTextWidth(line, size, bold);
+      }
+      ops.push({
+        type: 'text', text: line, x: x, y: y, size: size,
+        font: opts.font || (bold ? 'bold' : 'regular'),
+        color: opts.color || dark
+      });
+      y += size * (opts.lineFactor || lineFactor);
+    });
+    if (opts.spaceAfter) y += opts.spaceAfter * s;
+    return lines.length;
+  }
+
+  function addHeading(label) {
+    y += 13 * s;
+    var size = 11 * s;
+    var headingColor = template === 'minimal' ? dark : accent;
+    if (template === 'modern') {
+      ops.push({ type: 'rect', x: margin, y: y - 3 * s, w: width, h: size + 9 * s, color: tintRgb(accent, 0.90) });
+      ops.push({ type: 'text', text: label.toUpperCase(), x: margin + 7 * s, y: y + 1.5 * s, size: size, font: 'bold', color: headingColor });
+      y += size + 13 * s;
+    } else {
+      ops.push({ type: 'text', text: label.toUpperCase(), x: margin, y: y, size: size, font: 'bold', color: headingColor });
+      y += size + 4 * s;
+      ops.push({
+        type: 'line', x1: margin, x2: margin + width, y: y,
+        width: Math.max(0.6, 1.3 * s),
+        color: template === 'minimal' ? [0.72, 0.72, 0.72] : accent
+      });
+      y += 7 * s;
+    }
+  }
+
+  function addBullets(text) {
+    splitBullets(text).forEach(function (bullet) {
+      var size = 10.2 * s;
+      var lines = wrapPdfText(bullet, width - 15 * s, size, false);
+      lines.forEach(function (line, i) {
+        if (i === 0) {
+          ops.push({ type: 'text', text: '•', x: margin + 2 * s, y: y, size: size, font: 'regular', color: dark });
+        }
+        ops.push({ type: 'text', text: line, x: margin + 15 * s, y: y, size: size, font: 'regular', color: dark });
+        y += size * lineFactor;
+      });
+      y += 1.5 * s;
+    });
+  }
+
+  function addEntryHead(title, dates) {
+    var size = 10.8 * s;
+    var dateText = dates || '';
+    var dateWidth = dateText ? pdfTextWidth(dateText, 9.5 * s, false) : 0;
+    if (dateText && pdfTextWidth(title, size, true) + dateWidth + 16 * s <= width) {
+      ops.push({ type: 'text', text: title, x: margin, y: y, size: size, font: 'bold', color: dark });
+      ops.push({ type: 'text', text: dateText, x: margin + width - dateWidth, y: y + 1 * s, size: 9.5 * s, font: 'regular', color: gray });
+      y += size * lineFactor;
+    } else {
+      addText(title, { size: 10.8, bold: true });
+      if (dateText) addText(dateText, { size: 9.5, color: gray });
+    }
+  }
+
+  /* Header block */
+  var headStartY = y;
+  var nameSize = template === 'modern' ? 26 : template === 'minimal' ? 22 : 24;
+  addText(data.name || 'Your Name', {
+    size: nameSize, bold: true, align: centered ? 'center' : 'left',
+    x: template === 'modern' ? margin + 14 * s : margin,
+    maxWidth: template === 'modern' ? width - 14 * s : width,
+    lineFactor: 1.15
+  });
+  if (data.title) {
+    addText(data.title, {
+      size: 12, bold: true, color: accent, align: centered ? 'center' : 'left',
+      x: template === 'modern' ? margin + 14 * s : margin,
+      maxWidth: template === 'modern' ? width - 14 * s : width
+    });
+  }
+  var contact = [data.email, data.phone, data.city, data.linkedin, data.github, data.portfolio]
+    .filter(function (v) { return v && String(v).trim(); })
+    .map(function (v) { return String(v).trim(); }).join('  |  ');
+  if (contact) {
+    y += 3 * s;
+    addText(contact, {
+      size: 9.5, color: gray, align: centered ? 'center' : 'left',
+      x: template === 'modern' ? margin + 14 * s : margin,
+      maxWidth: template === 'modern' ? width - 14 * s : width
+    });
+  }
+  if (template === 'modern') {
+    ops.unshift({ type: 'rect', x: margin, y: headStartY, w: 4.5 * s, h: y - headStartY, color: accent });
+  }
+
+  if (data.summary && data.summary.trim()) {
+    addHeading('Summary');
+    addText(data.summary.trim(), { size: 10.2 });
+  }
+
+  var skills = splitList(data.skills);
+  if (skills.length) {
+    addHeading('Skills');
+    addText(skills.join('  •  '), { size: 10.2 });
+  }
+
+  var education = (data.education || []).filter(function (e) { return e.degree || e.institute; });
+  if (education.length) {
+    addHeading('Education');
+    education.forEach(function (e) {
+      addEntryHead(e.degree || e.institute, e.years);
+      var sub = [e.degree ? e.institute : '', e.grade].filter(Boolean).join(' — ');
+      if (sub) addText(sub, { size: 10, font: 'italic', color: gray });
+      y += 5 * s;
+    });
+  }
+
+  var experience = (data.experience || []).filter(function (e) { return e.role || e.company; });
+  if (experience.length) {
+    addHeading('Experience');
+    experience.forEach(function (e) {
+      addEntryHead(e.role || e.company, e.dates);
+      if (e.company && e.role) addText(e.company, { size: 10, font: 'italic', color: gray });
+      addBullets(e.bullets);
+      y += 5 * s;
+    });
+  }
+
+  var projects = (data.projects || []).filter(function (p) { return p.name; });
+  if (projects.length) {
+    addHeading('Projects');
+    projects.forEach(function (p) {
+      addEntryHead(p.name, '');
+      var sub = [p.tech, p.link].filter(Boolean).join(' — ');
+      if (sub) addText(sub, { size: 10, font: 'italic', color: gray });
+      addBullets(p.bullets);
+      y += 5 * s;
+    });
+  }
+
+  var languages = splitList(data.languages);
+  if (languages.length) {
+    addHeading('Languages');
+    addText(languages.join('  •  '), { size: 10.2 });
+  }
+
+  var certifications = splitList(data.certifications);
+  if (certifications.length) {
+    addHeading('Certifications');
+    certifications.forEach(function (cert) { addBullets(cert); });
+  }
+
+  return { ops: ops, height: y + 34, scale: s };
+}
+
+/* Find the largest scale (up to 1) at which the resume fits one A4 page.
+   Extremely long resumes keep shrinking so they still fit exactly one page. */
+function computeResumeFit(data, options) {
+  var full = layoutResume(data, 1, options);
+  if (full.height <= PDF_PAGE_HEIGHT) {
+    return { scale: 1, layout: full, dense: false };
+  }
+  var low = 0.15, high = 1, best = null;
+  for (var i = 0; i < 28; i++) {
+    var mid = (low + high) / 2;
+    var attempt = layoutResume(data, mid, options);
+    if (attempt.height <= PDF_PAGE_HEIGHT) {
+      best = attempt;
+      low = mid;
+    } else {
+      high = mid;
+    }
+  }
+  if (!best) {
+    var scale = 0.15;
+    best = layoutResume(data, scale, options);
+    var guard = 0;
+    while (best.height > PDF_PAGE_HEIGHT && guard < 40) {
+      scale *= (PDF_PAGE_HEIGHT / best.height) * 0.99;
+      best = layoutResume(data, scale, options);
+      guard++;
+    }
+  }
+  return { scale: best.scale, layout: best, dense: best.scale < 0.72 };
+}
+
+/* Map common characters to WinAnsiEncoding byte values; drop the rest. */
+var WINANSI_MAP = {
+  '•': 0x95, '–': 0x96, '—': 0x97, '‘': 0x91, '’': 0x92,
+  '“': 0x93, '”': 0x94, '…': 0x85, '™': 0x99, '✓': 0x95,
+  '→': 0xAE, ' ': 0xA0
+};
+function pdfEscapeText(text) {
+  var out = '';
+  var str = String(text == null ? '' : text);
+  for (var i = 0; i < str.length; i++) {
+    var ch = str[i];
+    var code = str.charCodeAt(i);
+    if (WINANSI_MAP[ch] != null) {
+      out += String.fromCharCode(WINANSI_MAP[ch]);
+    } else if (code >= 32 && code <= 255 && code !== 127) {
+      out += ch;
+    } else if (ch === '\t') {
+      out += ' ';
+    }
+    /* anything else is unsupported in WinAnsi and is removed safely */
+  }
+  return out.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+}
+
+function pdfNum(n) {
+  return String(Math.round(n * 100) / 100);
+}
+
+function generateResumePdf(data, options) {
+  var fit = computeResumeFit(data, options);
+  var fontIds = { regular: 'F1', bold: 'F2', italic: 'F3', bolditalic: 'F4' };
+  var stream = '';
+
+  fit.layout.ops.forEach(function (op) {
+    if (op.type === 'rect') {
+      stream += pdfNum(op.color[0]) + ' ' + pdfNum(op.color[1]) + ' ' + pdfNum(op.color[2]) + ' rg ' +
+        pdfNum(op.x) + ' ' + pdfNum(PDF_PAGE_HEIGHT - op.y - op.h) + ' ' +
+        pdfNum(op.w) + ' ' + pdfNum(op.h) + ' re f\n';
+    } else if (op.type === 'line') {
+      stream += pdfNum(op.color[0]) + ' ' + pdfNum(op.color[1]) + ' ' + pdfNum(op.color[2]) + ' RG ' +
+        pdfNum(op.width) + ' w ' + pdfNum(op.x1) + ' ' + pdfNum(PDF_PAGE_HEIGHT - op.y) +
+        ' m ' + pdfNum(op.x2) + ' ' + pdfNum(PDF_PAGE_HEIGHT - op.y) + ' l S\n';
+    } else if (op.type === 'text') {
+      var baseline = PDF_PAGE_HEIGHT - op.y - op.size * 0.92;
+      stream += 'BT /' + fontIds[op.font] + ' ' + pdfNum(op.size) + ' Tf ' +
+        pdfNum(op.color[0]) + ' ' + pdfNum(op.color[1]) + ' ' + pdfNum(op.color[2]) + ' rg ' +
+        pdfNum(op.x) + ' ' + pdfNum(baseline) + ' Td (' + pdfEscapeText(op.text) + ') Tj ET\n';
+    }
+  });
+
+  var objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PDF_PAGE_WIDTH + ' ' + PDF_PAGE_HEIGHT + '] ' +
+      '/Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R /F4 8 0 R >> >> /Contents 4 0 R >>',
+    '<< /Length ' + stream.length + ' >>\nstream\n' + stream + 'endstream',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-BoldOblique /Encoding /WinAnsiEncoding >>'
+  ];
+
+  var pdf = '%PDF-1.4\n';
+  var offsets = [];
+  objects.forEach(function (body, index) {
+    offsets.push(pdf.length);
+    pdf += (index + 1) + ' 0 obj\n' + body + '\nendobj\n';
+  });
+  var xrefStart = pdf.length;
+  pdf += 'xref\n0 ' + (objects.length + 1) + '\n';
+  pdf += '0000000000 65535 f \n';
+  offsets.forEach(function (offset) {
+    var padded = String(offset);
+    while (padded.length < 10) padded = '0' + padded;
+    pdf += padded + ' 00000 n \n';
+  });
+  pdf += 'trailer\n<< /Size ' + (objects.length + 1) + ' /Root 1 0 R >>\n' +
+    'startxref\n' + xrefStart + '\n%%EOF';
+
+  var bytes = new Uint8Array(pdf.length);
+  for (var i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xff;
+  return bytes;
+}
+
+function resumeFileName(data) {
+  var name = String((data && data.name) || '')
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/[^A-Za-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return (name ? name + '-Resume' : 'Resume') + '.pdf';
+}
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     escapeHtml: escapeHtml,
@@ -267,7 +641,13 @@ if (typeof module !== 'undefined' && module.exports) {
     resumePlainText: resumePlainText,
     emptyData: emptyData,
     sampleData: sampleData,
-    SKILL_KEYWORDS: SKILL_KEYWORDS
+    SKILL_KEYWORDS: SKILL_KEYWORDS,
+    layoutResume: layoutResume,
+    computeResumeFit: computeResumeFit,
+    generateResumePdf: generateResumePdf,
+    resumeFileName: resumeFileName,
+    pdfEscapeText: pdfEscapeText,
+    PDF_PAGE_HEIGHT: PDF_PAGE_HEIGHT
   };
 }
 
@@ -406,13 +786,20 @@ if (typeof document !== 'undefined') {
     preview.className = 'resume template-' + state.template;
     preview.style.setProperty('--resume-accent', state.accent);
 
+    var fit = computeResumeFit(data, { template: state.template, accent: state.accent });
+    state.fitScale = fit.scale;
+    state.dense = fit.dense;
+
     var hasContent = data.name || data.summary || data.skills ||
       data.education.length || data.experience.length || data.projects.length;
     if (!hasContent) {
+      state.fitScale = 1;
+      state.dense = false;
       preview.innerHTML =
         '<div class="r-empty"><h2>Your resume will appear here</h2>' +
         '<p>Start typing on the left, or click “Sample data” to see a finished example. ' +
         'The design stays clean and single-column so ATS software can read it easily.</p></div>';
+      fitPreview();
       return;
     }
 
@@ -479,6 +866,19 @@ if (typeof document !== 'undefined') {
     }
 
     preview.innerHTML = html;
+    fitPreview();
+  }
+
+  /* Scale the preview so the whole resume always fits one A4 page.
+     The same fit scale drives the downloaded PDF. */
+  function fitPreview() {
+    var preview = $('#resumePreview');
+    if (!preview) return;
+    var scale = state.fitScale || 1;
+    var widthFactor = Math.min(1, (preview.clientWidth || 794) / 794);
+    preview.style.setProperty('--fit', String(Math.max(0.12, scale * widthFactor)));
+    var tip = $('#denseTip');
+    if (tip) tip.hidden = !state.dense;
   }
 
   function renderChecklist() {
@@ -627,7 +1027,19 @@ if (typeof document !== 'undefined') {
       refresh();
     });
 
-    $('#btnPrint').addEventListener('click', function () { window.print(); });
+    $('#btnDownloadPdf').addEventListener('click', function () {
+      var bytes = generateResumePdf(state.data, { template: state.template, accent: state.accent });
+      var blob = new Blob([bytes], { type: 'application/pdf' });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = resumeFileName(state.data);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    });
+    window.addEventListener('resize', fitPreview);
     $('#btnMatch').addEventListener('click', runJobMatch);
 
     $('#btnExport').addEventListener('click', function () {

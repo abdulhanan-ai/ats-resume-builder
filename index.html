@@ -164,13 +164,14 @@
         <button type="button" class="swatch" data-accent="#111827" style="--sw:#111827" aria-label="Black accent"></button>
       </div>
       <div class="toolbar-actions">
-        <button type="button" class="btn btn-primary" id="btnPrint">Download PDF</button>
+        <button type="button" class="btn btn-primary" id="btnDownloadPdf">Download PDF</button>
         <button type="button" class="btn" id="btnSample">Sample data</button>
         <button type="button" class="btn" id="btnExport">Export JSON</button>
         <label class="btn file-btn">Import JSON<input type="file" id="importFile" accept="application/json,.json" hidden></label>
         <button type="button" class="btn btn-danger-ghost" id="btnClear">Clear all</button>
       </div>
-      <p class="tip">Download PDF opens the print dialog — choose “Save as PDF”. Only the resume prints, on A4, with no date, time or web address on the page. Your work autosaves in this browser.</p>
+      <p class="tip">Download PDF saves a real one-page PDF file directly — no print dialog, and no date, time, page title or web address anywhere on it. Your resume always fits exactly one A4 page. Your work autosaves in this browser.</p>
+      <p class="tip dense-tip" id="denseTip" hidden>Your resume is very dense, so the text has been scaled down to keep it on one page. Trimming some bullets would make it easier to read.</p>
     </div>
 
     <section class="panel checklist-panel" aria-labelledby="h-checklist">
@@ -197,7 +198,7 @@
     </div>
     <div class="info-card">
       <h3>3. Download and apply</h3>
-      <p>Download a clean A4 PDF with selectable text that ATS software can read, then apply with confidence.</p>
+      <p>Download a clean one-page A4 PDF directly, with selectable text that ATS software can read and no date, time or web address on it. The layout auto-fits so your resume always stays on exactly one page.</p>
     </div>
   </div>
 
@@ -213,7 +214,7 @@
   <h3>Where is my resume data stored?</h3>
   <p>Your data stays in your own browser through local storage. Nothing is uploaded to a server, which makes the tool private and fast. Use Export JSON if you want a backup file you can import later.</p>
   <h3>How do I download my resume as a PDF?</h3>
-  <p>Click Download PDF and choose Save as PDF in the print dialog. Only the resume itself prints, on A4 paper with clean margins and selectable text that ATS software can read.</p>
+  <p>Click Download PDF and the file downloads straight away — there is no print dialog. It is exactly one A4 page with clean margins, selectable text that ATS software can read, and no date, time, page title or web address anywhere on it. However much you write, the layout scales down automatically so the resume never spills onto a second page.</p>
   <h3>What does the job match percentage mean?</h3>
   <p>It shows how many of the important keywords from the job description already appear in your resume. It is guidance to help you improve, not a guarantee of shortlisting, and you should only add keywords for skills you genuinely have.</p>
   <h3>Can students use this tool?</h3>
